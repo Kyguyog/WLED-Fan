@@ -5,6 +5,9 @@ struct SettingsView: View {
     @ObservedObject var manager: WLEDManager
     @State private var newName = ""
     @State private var newIP = ""
+    @State private var deviceToRename: WLEDDevice?
+    @State private var renamedDeviceName = ""
+    @State private var isShowingRenameAlert = false
 
     var body: some View {
         NavigationView {
@@ -49,6 +52,21 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                         .onTapGesture {
                             manager.selectedDevice = device
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button("Rename", systemImage: "pencil") {
+                                deviceToRename = device
+                                renamedDeviceName = device.name
+                                isShowingRenameAlert = true
+                            }
+                            .tint(.blue)
+
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                manager.devices.removeAll { $0.id == device.id }
+                                if manager.selectedDevice?.ip == device.ip {
+                                    manager.selectedDevice = nil
+                                }
+                            }
                         }
                     }
                     .onDelete { indexSet in
@@ -111,13 +129,25 @@ struct SettingsView: View {
                             .foregroundColor(.blue)
                         Spacer()
                     }
-                    HStack {
-                        Spacer()
-                        Link("Email Me", destination: URL(string: "mailto:thaynekyan14@gmail.com")!)
-                            .foregroundColor(.blue)
-                        Spacer()
+                    .listRowSeparator(.hidden)
+                }
+            }
+            .alert("Rename Device", isPresented: $isShowingRenameAlert) {
+                TextField("Name", text: $renamedDeviceName)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") {
+                    let name = renamedDeviceName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty, let deviceToRename,
+                          let index = manager.devices.firstIndex(where: { $0.id == deviceToRename.id }) else {
+                        return
+                    }
+
+                    manager.devices[index].name = name
+                    if manager.selectedDevice?.ip == deviceToRename.ip {
+                        manager.selectedDevice = manager.devices[index]
                     }
                 }
+                .disabled(renamedDeviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .navigationTitle("Settings")
             .toolbar {
