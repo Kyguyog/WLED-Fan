@@ -21,6 +21,9 @@ struct WLEDDevice: Identifiable, Codable, Hashable {
     var ip: String
     var additionMethod: DeviceAdditionMethod? = nil
     var showFanControlsOverride: Bool? = nil
+    var showOnHome: Bool? = nil
+    var preloadWebUI: Bool? = nil
+    var lastUsedAt: Date? = nil
 
     static func == (lhs: WLEDDevice, rhs: WLEDDevice) -> Bool {
         lhs.ip == rhs.ip

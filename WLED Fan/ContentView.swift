@@ -15,6 +15,7 @@ private enum PercentagePromptTarget {
 
 struct ContentView: View {
     @StateObject private var manager = WLEDManager()
+    @StateObject private var webViewCache = WLEDWebViewCache()
     
     @State private var mode: Mode = .simple
 
@@ -59,6 +60,20 @@ struct ContentView: View {
 
     private var percentagePromptTitle: String {
         percentagePromptTarget == .fan ? "Set Fan Speed" : "Set Brightness"
+    }
+
+    private var userBrightness: Binding<Double> {
+        Binding(
+            get: { brightness },
+            set: { setBrightnessFromUser($0) }
+        )
+    }
+
+    private var userLightPower: Binding<Bool> {
+        Binding(
+            get: { isLightOn },
+            set: { setLightPowerFromUser($0) }
+        )
     }
 
     private var userColorSelection: Binding<Color> {
@@ -110,31 +125,14 @@ struct ContentView: View {
                                 Image(systemName: "lightbulb.fill").foregroundStyle(.yellow)
                                 Text("Light").font(.headline)
                                 Spacer()
-                                Toggle("", isOn: $isLightOn)
+                                Toggle("", isOn: userLightPower)
                                     .labelsHidden()
-                                    .onChange(of: isLightOn) { _, _ in
-                                        lastLightUserAction = Date()
-                                        isLightUpdating = true
-                                        // If turning on while brightness is 0, bump to a minimal visible level (e.g., 5%)
-                                        if isLightOn && brightness <= 0 {
-                                            brightness = 5
-                                        }
-                                        sendLightState()
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                                            isLightUpdating = false
-                                        }
-                                    }
                             }
 
                             HStack {
-                                Slider(value: $brightness, in: 0...100, step: 1) { Text("Brightness") } onEditingChanged: { editing in
+                                Slider(value: userBrightness, in: 0...100, step: 1) { Text("Brightness") } onEditingChanged: { editing in
                                     isEditingBrightness = editing
                                     if !editing { sendLightState() }
-                                }
-                                .onChange(of: brightness) { _, _ in
-                                    lastLightUserAction = Date()
-                                    isLightUpdating = true
-                                    scheduleDebouncedLightSend()
                                 }
                                 Button("\(Int(brightness))%") {
                                     presentPercentagePrompt(for: .brightness)
@@ -209,7 +207,8 @@ struct ContentView: View {
                 } else {
                     // Web mode: show WebView or placeholder
                     if let device = manager.selectedDevice, let url = URL(string: "http://\(device.ip)") {
-                        WebView(url: url)
+                        WebView(webView: webViewCache.webView(for: device), url: url)
+                            .id(device.id)
                             .ignoresSafeArea()
                     } else {
                         Spacer()
@@ -257,7 +256,7 @@ struct ContentView: View {
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
             .toolbar(.visible, for: .navigationBar)
             .sheet(isPresented: $showingSettings) {
-                SettingsView(manager: manager)
+                SettingsView(manager: manager, webViewCache: webViewCache)
             }
             .alert(percentagePromptTitle, isPresented: $isShowingPercentagePrompt) {
                 TextField("0–100", text: $percentageInput)
@@ -270,7 +269,17 @@ struct ContentView: View {
             } message: {
                 Text("Enter a whole number from 0 to 100.")
             }
-            .onChange(of: manager.selectedDevice) { _, _ in
+            .onAppear {
+                if let selectedDevice = manager.selectedDevice {
+                    markDeviceUsed(selectedDevice)
+                } else {
+                    webViewCache.updatePreloadedDevices(manager.devices)
+                }
+            }
+            .onChange(of: manager.selectedDevice) { _, selectedDevice in
+                if let selectedDevice {
+                    markDeviceUsed(selectedDevice)
+                }
                 colorDebounceWorkItem?.cancel()
                 colorDebounceWorkItem = nil
                 isFanAddonEnabled = false
@@ -291,6 +300,20 @@ struct ContentView: View {
         }
     }
 
+    private func markDeviceUsed(_ device: WLEDDevice) {
+        guard let index = manager.devices.firstIndex(where: { $0.id == device.id }) else {
+            webViewCache.updatePreloadedDevices(manager.devices)
+            return
+        }
+
+        manager.devices[index].lastUsedAt = Date()
+        let updatedDevice = manager.devices[index]
+        if manager.selectedDevice?.id == device.id {
+            manager.selectedDevice = updatedDevice
+        }
+        webViewCache.updatePreloadedDevices(manager.devices)
+    }
+
     private var deviceSwitcher: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -298,7 +321,7 @@ struct ContentView: View {
                     deviceChip(name: "AP Mode", ip: "4.3.2.1")
                 }
 
-                ForEach(manager.devices) { device in
+                ForEach(manager.devices.filter { $0.showOnHome != false }) { device in
                     deviceChip(name: device.name, ip: device.ip)
                 }
             }
@@ -347,6 +370,26 @@ struct ContentView: View {
             .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
     }
 
+    private func setBrightnessFromUser(_ value: Double) {
+        brightness = value
+        lastLightUserAction = Date()
+        isLightUpdating = true
+        scheduleDebouncedLightSend()
+    }
+
+    private func setLightPowerFromUser(_ isOn: Bool) {
+        isLightOn = isOn
+        lastLightUserAction = Date()
+        isLightUpdating = true
+        if isOn && brightness <= 0 {
+            brightness = 5
+        }
+        sendLightState()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            isLightUpdating = false
+        }
+    }
+
     private func presentPercentagePrompt(for target: PercentagePromptTarget) {
         percentagePromptTarget = target
         let currentValue = target == .fan ? fanSpeed : brightness
@@ -362,7 +405,7 @@ struct ContentView: View {
             fanSpeed = Double(value)
             sendFanPWM()
         case .brightness:
-            brightness = Double(value)
+            setBrightnessFromUser(Double(value))
         }
     }
 
@@ -554,7 +597,7 @@ struct ContentView: View {
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
             let onFromJSON = (json["on"] as? Bool)
             let bri = json["bri"] as? Int ?? 0
-            let sliderValue = max(0, min(100, Int((Double(bri) / 255.0) * 100.0)))
+            let sliderValue = max(0, min(100, Int(((Double(bri) / 255.0) * 100.0).rounded())))
             let deviceColor = Self.colorFromWLEDState(json)
             DispatchQueue.main.async {
                 if !self.isLightUpdating {

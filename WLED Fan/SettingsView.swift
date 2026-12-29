@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var manager: WLEDManager
+    @ObservedObject var webViewCache: WLEDWebViewCache
     @State private var newName = ""
     @State private var newIP = ""
 
@@ -48,7 +49,7 @@ struct SettingsView: View {
 
                     ForEach(manager.devices) { device in
                         NavigationLink {
-                            DeviceManagementView(manager: manager, device: device)
+                            DeviceManagementView(manager: manager, webViewCache: webViewCache, device: device)
                         } label: {
                             HStack {
                                 Text(device.name)
