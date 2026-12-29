@@ -1,119 +1,59 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject var manager: WLEDManager
     @State private var newName = ""
     @State private var newIP = ""
-    @State private var deviceToRename: WLEDDevice?
-    @State private var renamedDeviceName = ""
-    @State private var isShowingRenameAlert = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
-                // Add Device Section
                 Section(header: Text("Add New Device")) {
                     TextField("Name", text: $newName)
                     TextField("IP or Hostname", text: $newIP)
                         .keyboardType(.URL)
+
                     Button("Add") {
-                        let newDevice = WLEDDevice(name: newName, ip: newIP)
-                        if !manager.devices.contains(newDevice) {
-                            manager.devices.append(newDevice)
+                        let device = WLEDDevice(
+                            name: newName.trimmingCharacters(in: .whitespacesAndNewlines),
+                            ip: newIP.trimmingCharacters(in: .whitespacesAndNewlines),
+                            additionMethod: .manual
+                        )
+                        guard !device.name.isEmpty, !device.ip.isEmpty else { return }
+
+                        if !manager.devices.contains(device) {
+                            manager.devices.append(device)
                         }
                         newName = ""
                         newIP = ""
                     }
                 }
 
-                // Saved Devices Section
                 Section(header: Text("Your Devices")) {
-                    HStack {
-                        Text("AP Mode")
-                        Spacer()
-                        if manager.selectedDevice?.ip == "4.3.2.1" {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    Button {
                         manager.selectedDevice = WLEDDevice(name: "AP Mode", ip: "4.3.2.1")
-                    }
-
-                    ForEach(manager.devices) { device in
+                        dismiss()
+                    } label: {
                         HStack {
-                            Text(device.name)
+                            Text("AP Mode")
                             Spacer()
-                            if manager.selectedDevice == device {
+                            if manager.selectedDevice?.ip == "4.3.2.1" {
                                 Image(systemName: "checkmark")
                             }
                         }
                         .contentShape(Rectangle())
-                        .onTapGesture {
-                            manager.selectedDevice = device
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button("Rename", systemImage: "pencil") {
-                                deviceToRename = device
-                                renamedDeviceName = device.name
-                                isShowingRenameAlert = true
-                            }
-                            .tint(.blue)
+                    }
+                    .buttonStyle(.plain)
 
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                manager.devices.removeAll { $0.id == device.id }
-                                if manager.selectedDevice?.ip == device.ip {
-                                    manager.selectedDevice = nil
-                                }
-                            }
-                        }
-                    }
-                    .onDelete { indexSet in
-                        manager.devices.remove(atOffsets: indexSet)
-                    }
-                }
-
-                // Discovered Devices Section with Refresh Button and Dynamic Message
-                Section(header:
-                    HStack {
-                        Text("Discovered Devices")
-                        Spacer()
-                        if manager.isSearching {
-                            ProgressView()
-                        } else {
-                            Button(action: {
-                                manager.startDiscovery()
-                            }) {
-                                Image(systemName: "arrow.clockwise")
-                            }
-                        }
-                    }
-                ) {
-                    if manager.isSearching {
-                        Text("Searching...")
-                            .foregroundColor(.gray)
-                    } else if manager.discoveredDevices.isEmpty {
-                        Text("No WLED devices found")
-                            .foregroundColor(.gray)
-                    }
-
-                    ForEach(manager.discoveredDevices, id: \.ip) { device in
-                        Button {
-                            if !manager.devices.contains(device) {
-                                manager.devices.append(device)
-                            }
-                            manager.selectedDevice = device
+                    ForEach(manager.devices) { device in
+                        NavigationLink {
+                            DeviceManagementView(manager: manager, device: device)
                         } label: {
                             HStack {
-                                VStack(alignment: .leading) {
-                                    Text(device.name)
-                                    Text(device.ip)
-                                        .font(.caption)
-                                        .foregroundColor(.gray)
-                                }
+                                Text(device.name)
                                 Spacer()
-                                if manager.selectedDevice == device {
+                                if manager.selectedDevice?.id == device.id {
                                     Image(systemName: "checkmark")
                                 }
                             }
@@ -121,38 +61,76 @@ struct SettingsView: View {
                     }
                 }
 
-                // Contact Section
+                Section(
+                    header: HStack {
+                        Text("Discovered Devices")
+                        Spacer()
+                        if manager.isSearching {
+                            ProgressView()
+                        } else {
+                            Button {
+                                manager.startDiscovery()
+                            } label: {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                            .accessibilityLabel("Refresh Discovered Devices")
+                        }
+                    }
+                ) {
+                    if manager.isSearching {
+                        Text("Searching...")
+                            .foregroundStyle(.secondary)
+                    } else if manager.discoveredDevices.isEmpty {
+                        Text("No WLED devices found")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    ForEach(manager.discoveredDevices, id: \.ip) { device in
+                        Button {
+                            if let savedDevice = manager.devices.first(where: { $0.ip == device.ip }) {
+                                manager.selectedDevice = savedDevice
+                            } else {
+                                manager.devices.append(device)
+                                manager.selectedDevice = device
+                            }
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(device.name)
+                                    Text(device.ip)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if manager.selectedDevice?.ip == device.ip {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
                 Section {
                     HStack {
                         Spacer()
-                        Link("Github (Not Public, Yet)", destination: URL(string: "https://github.com/Kyguyog/RGB-Desk-Fan?tab=readme-ov-file")!)
-                            .foregroundColor(.blue)
+                        Link(
+                            "Github (Not Public, Yet)",
+                            destination: URL(string: "https://github.com/Kyguyog/RGB-Desk-Fan?tab=readme-ov-file")!
+                        )
+                        .foregroundStyle(.blue)
                         Spacer()
                     }
                     .listRowSeparator(.hidden)
                 }
             }
-            .alert("Rename Device", isPresented: $isShowingRenameAlert) {
-                TextField("Name", text: $renamedDeviceName)
-                Button("Cancel", role: .cancel) {}
-                Button("Save") {
-                    let name = renamedDeviceName.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !name.isEmpty, let deviceToRename,
-                          let index = manager.devices.firstIndex(where: { $0.id == deviceToRename.id }) else {
-                        return
-                    }
-
-                    manager.devices[index].name = name
-                    if manager.selectedDevice?.ip == deviceToRename.ip {
-                        manager.selectedDevice = manager.devices[index]
-                    }
-                }
-                .disabled(renamedDeviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
             .navigationTitle("Settings")
             .toolbar {
-                Button("Done") {
-                    presentationMode.wrappedValue.dismiss()
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
                 }
             }
         }

@@ -7,8 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		9A9245042F36E31A00B6AED2 /* ContentView 2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9245032F36E31A00B6AED2 /* ContentView 2.swift */; };
-		9AAC431F2E04BDC900883901 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAC431E2E04BDC900883901 /* ContentView.swift */; };
+		9A35BDFB30E3A9B6006857C7 /* ColorWheel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35BDFA30E3A9B6006857C7 /* ColorWheel.swift */; };
+		9A35BDFD30E3B121006857C7 /* DeviceManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */; };
+		9A9245042F36E31A00B6AED2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9245032F36E31A00B6AED2 /* ContentView.swift */; };
 		9AAEFF412E03C0460062DDC2 /* WLED_FanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAEFF402E03C0460062DDC2 /* WLED_FanApp.swift */; };
 		9AAEFF452E03C0480062DDC2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9AAEFF442E03C0480062DDC2 /* Assets.xcassets */; };
 		9AAEFF482E03C0490062DDC2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9AAEFF472E03C0490062DDC2 /* Preview Assets.xcassets */; };
@@ -38,9 +39,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		9A35BDFA30E3A9B6006857C7 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
+		9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */ = {isa = PBXFileReference; path = DeviceManagementView.swift; sourceTree = "<group>"; };
 		9A4E1FCE2E0497580095A8FA /* WLED-Fan-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "WLED-Fan-Info.plist"; sourceTree = SOURCE_ROOT; };
-		9A9245032F36E31A00B6AED2 /* ContentView 2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView 2.swift"; sourceTree = "<group>"; };
-		9AAC431E2E04BDC900883901 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		9A9245032F36E31A00B6AED2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9AAEFF3D2E03C0460062DDC2 /* WLED Fan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WLED Fan.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AAEFF402E03C0460062DDC2 /* WLED_FanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WLED_FanApp.swift; sourceTree = "<group>"; };
 		9AAEFF442E03C0480062DDC2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -105,13 +107,14 @@
 			children = (
 				9A4E1FCE2E0497580095A8FA /* WLED-Fan-Info.plist */,
 				9AAEFF402E03C0460062DDC2 /* WLED_FanApp.swift */,
-				9AAC431E2E04BDC900883901 /* ContentView.swift */,
 				9AAEFF6B2E03C1160062DDC2 /* SettingsView.swift */,
 				9AAEFF6C2E03C1160062DDC2 /* WebView.swift */,
 				9AAEFF6D2E03C1160062DDC2 /* WLEDManager.swift */,
 				9AAEFF442E03C0480062DDC2 /* Assets.xcassets */,
 				9AAEFF462E03C0490062DDC2 /* Preview Content */,
-				9A9245032F36E31A00B6AED2 /* ContentView 2.swift */,
+				9A9245032F36E31A00B6AED2 /* ContentView.swift */,
+				9A35BDFA30E3A9B6006857C7 /* ColorWheel.swift */,
+				9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */,
 			);
 			path = "WLED Fan";
 			sourceTree = "<group>";
@@ -271,12 +274,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9A9245042F36E31A00B6AED2 /* ContentView 2.swift in Sources */,
+				9A9245042F36E31A00B6AED2 /* ContentView.swift in Sources */,
 				9AAEFF702E03C1160062DDC2 /* WebView.swift in Sources */,
-				9AAC431F2E04BDC900883901 /* ContentView.swift in Sources */,
 				9AAEFF6F2E03C1160062DDC2 /* SettingsView.swift in Sources */,
+				9A35BDFB30E3A9B6006857C7 /* ColorWheel.swift in Sources */,
 				9AAEFF412E03C0460062DDC2 /* WLED_FanApp.swift in Sources */,
 				9AAEFF712E03C1160062DDC2 /* WLEDManager.swift in Sources */,
+				9A35BDFD30E3B121006857C7 /* DeviceManagementView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,10 +1,26 @@
 import Foundation
 import Network
 
+enum DeviceAdditionMethod: String, Codable {
+    case manual
+    case automatic
+
+    var displayName: String {
+        switch self {
+        case .manual:
+            return "Manual"
+        case .automatic:
+            return "Auto-discovered"
+        }
+    }
+}
+
 struct WLEDDevice: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String
     var ip: String
+    var additionMethod: DeviceAdditionMethod? = nil
+    var showFanControlsOverride: Bool? = nil
 
     static func == (lhs: WLEDDevice, rhs: WLEDDevice) -> Bool {
         lhs.ip == rhs.ip
@@ -130,7 +146,7 @@ extension WLEDManager: NetServiceBrowserDelegate, NetServiceDelegate {
         }
 
         print("✅ Resolved IP: \(ip) for \(service.name)")
-        let newDevice = WLEDDevice(name: service.name, ip: ip)
+        let newDevice = WLEDDevice(name: service.name, ip: ip, additionMethod: .automatic)
 
         DispatchQueue.main.async {
             if !self.devices.contains(newDevice) && !self.discoveredDevices.contains(newDevice) {
