@@ -1,4 +1,4 @@
-name: Build Unsigned WLED Fan App
+name: Build Unsigned iOS WLED Fan App
 
 on:
   workflow_dispatch: # Lets you manually trigger the build from GitHub
