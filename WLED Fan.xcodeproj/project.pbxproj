@@ -19,6 +19,7 @@
 		9AAEFF6F2E03C1160062DDC2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAEFF6B2E03C1160062DDC2 /* SettingsView.swift */; };
 		9AAEFF702E03C1160062DDC2 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAEFF6C2E03C1160062DDC2 /* WebView.swift */; };
 		9AAEFF712E03C1160062DDC2 /* WLEDManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAEFF6D2E03C1160062DDC2 /* WLEDManager.swift */; };
+		9AD6E81930E49D6600E93C06 /* DeviceSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD6E81830E49D6600E93C06 /* DeviceSidebar.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,7 +41,7 @@
 
 /* Begin PBXFileReference section */
 		9A35BDFA30E3A9B6006857C7 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
-		9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */ = {isa = PBXFileReference; path = DeviceManagementView.swift; sourceTree = "<group>"; };
+		9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceManagementView.swift; sourceTree = "<group>"; };
 		9A4E1FCE2E0497580095A8FA /* WLED-Fan-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "WLED-Fan-Info.plist"; sourceTree = SOURCE_ROOT; };
 		9A9245032F36E31A00B6AED2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9AAEFF3D2E03C0460062DDC2 /* WLED Fan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WLED Fan.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -55,6 +56,7 @@
 		9AAEFF6B2E03C1160062DDC2 /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		9AAEFF6C2E03C1160062DDC2 /* WebView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
 		9AAEFF6D2E03C1160062DDC2 /* WLEDManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WLEDManager.swift; sourceTree = "<group>"; };
+		9AD6E81830E49D6600E93C06 /* DeviceSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSidebar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +117,7 @@
 				9A9245032F36E31A00B6AED2 /* ContentView.swift */,
 				9A35BDFA30E3A9B6006857C7 /* ColorWheel.swift */,
 				9A35BDFC30E3B121006857C7 /* DeviceManagementView.swift */,
+				9AD6E81830E49D6600E93C06 /* DeviceSidebar.swift */,
 			);
 			path = "WLED Fan";
 			sourceTree = "<group>";
@@ -274,6 +277,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9AD6E81930E49D6600E93C06 /* DeviceSidebar.swift in Sources */,
 				9A9245042F36E31A00B6AED2 /* ContentView.swift in Sources */,
 				9AAEFF702E03C1160062DDC2 /* WebView.swift in Sources */,
 				9AAEFF6F2E03C1160062DDC2 /* SettingsView.swift in Sources */,
@@ -457,6 +461,7 @@
 				MARKETING_VERSION = 3.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.kyguy.WLED-Fan";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -489,6 +494,7 @@
 				MARKETING_VERSION = 3.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.kyguy.WLED-Fan";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

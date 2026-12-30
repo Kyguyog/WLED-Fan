@@ -14,6 +14,8 @@ private enum PercentagePromptTarget {
 }
 
 struct ContentView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var preferredCompactColumn: NavigationSplitViewColumn = .detail
     @StateObject private var manager = WLEDManager()
     @StateObject private var webViewCache = WLEDWebViewCache()
     
@@ -88,9 +90,15 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                deviceSwitcher
+        NavigationSplitView(preferredCompactColumn: $preferredCompactColumn) {
+            DeviceSidebar(manager: manager, isAPModeReachable: isAPModeReachable)
+                .navigationSplitViewColumnWidth(min: 190, ideal: 230)
+        } detail: {
+            NavigationStack {
+                VStack(spacing: 12) {
+                    if horizontalSizeClass != .regular {
+                        deviceSwitcher
+                    }
 
                 if mode == .simple {
                     // Simple mode controls (fan & light)
@@ -203,13 +211,21 @@ struct ContentView: View {
                         fetchPresets()
                         fetchActivePreset()
                     }
+                    .frame(maxWidth: 760)
+                    .padding()
+                    .frame(maxWidth: .infinity)
                     }
                 } else {
                     // Web mode: show WebView or placeholder
                     if let device = manager.selectedDevice, let url = URL(string: "http://\(device.ip)") {
+                        #if targetEnvironment(macCatalyst)
+                        WebView(webView: webViewCache.webView(for: device), url: url)
+                            .id(device.id)
+                        #else
                         WebView(webView: webViewCache.webView(for: device), url: url)
                             .id(device.id)
                             .ignoresSafeArea()
+                        #endif
                     } else {
                         Spacer()
                         Text("No WLED device selected")
@@ -218,36 +234,24 @@ struct ContentView: View {
                     }
                 }
             }
-            //.navigationTitle("WLED Fan & Light")
+            .navigationTitle(manager.selectedDevice?.name ?? "WLED Fan & Light")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    HStack(spacing: 8) {
-                        Button(action: { showingSettings = true }) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "rectangle.connected.to.line.below")
-                                Text("Devices")
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(.ultraThinMaterial)
-                            )
-                            .overlay(
-                                Capsule(style: .continuous)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                            )
-                        }
-                        .buttonStyle(.plain)
+                    Picker("Mode", selection: $mode) {
+                        Text("Simple").tag(Mode.simple)
+                        Text("Web").tag(Mode.web)
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.small)
+                    .fixedSize()
+                }
 
-                        Picker("Mode", selection: $mode) {
-                            Text("Simple").tag(Mode.simple)
-                            Text("Web").tag(Mode.web)
-                        }
-                        .pickerStyle(.segmented)
-                        .controlSize(.small)
-                        .fixedSize()
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Label("Manage Devices", systemImage: "rectangle.connected.to.line.below")
                     }
                 }
             }
@@ -296,6 +300,7 @@ struct ContentView: View {
             .onDisappear {
                 stopBrightnessPolling()
                 stopAPModeReachabilityPolling()
+            }
             }
         }
     }
